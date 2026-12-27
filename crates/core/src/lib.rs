@@ -7,6 +7,7 @@
 //! unmodified upstream module under `crates/handwriting/vendor`.
 
 pub mod config;
+pub mod i18n;
 pub mod model;
 pub mod recognize;
 pub mod socket;
