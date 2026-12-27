@@ -4,6 +4,7 @@ mod editor;
 mod recognition;
 
 use editor::InkEditor;
+use fcitx5_ink_core::i18n::{tr, tr_format};
 use fcitx5_ink_core::{config, model, recognize, socket};
 use gtk::prelude::*;
 use gtk::{
@@ -189,22 +190,22 @@ fn build_ui(app: &Application, paths: Rc<Paths>, settings: config::Config) {
 
     let window = ApplicationWindow::builder()
         .application(app)
-        .title("墨笔手写")
+        .title(tr("墨笔手写"))
         .default_width(980)
         .default_height(640)
         .build();
     window.set_size_request(780, 520);
 
     let header = HeaderBar::new();
-    let settings_button = Button::with_label("设置");
+    let settings_button = Button::with_label(tr("设置"));
     settings_button.add_css_class("flat");
-    settings_button.set_tooltip_text(Some("快捷键、语言和笔画设置"));
+    settings_button.set_tooltip_text(Some(tr("快捷键、语言和笔画设置")));
     header.pack_start(&settings_button);
-    let copy_button = Button::with_label("复制首选");
+    let copy_button = Button::with_label(tr("复制首选"));
     copy_button.add_css_class("flat");
-    copy_button.set_tooltip_text(Some("复制第一个候选到剪贴板"));
+    copy_button.set_tooltip_text(Some(tr("复制第一个候选到剪贴板")));
     header.pack_end(&copy_button);
-    let title = Label::new(Some("墨笔手写"));
+    let title = Label::new(Some(tr("墨笔手写")));
     title.add_css_class("ink-window-title");
     header.set_title_widget(Some(&title));
     window.set_titlebar(Some(&header));
@@ -232,7 +233,7 @@ fn build_ui(app: &Application, paths: Rc<Paths>, settings: config::Config) {
     canvas_surface.set_vexpand(true);
     canvas_surface.set_child(Some(&canvas));
 
-    let canvas_hint = Label::new(Some("请在这里书写"));
+    let canvas_hint = Label::new(Some(tr("请在这里书写")));
     canvas_hint.add_css_class("ink-canvas-hint");
     canvas_hint.set_halign(gtk::Align::Center);
     canvas_hint.set_valign(gtk::Align::Center);
@@ -247,15 +248,15 @@ fn build_ui(app: &Application, paths: Rc<Paths>, settings: config::Config) {
 
     let actions = GtkBox::new(Orientation::Horizontal, 8);
     actions.set_homogeneous(true);
-    let undo_button = Button::with_label("撤销");
-    let redo_button = Button::with_label("重做");
-    let delete_button = Button::with_label("删末笔");
-    let clear_button = Button::with_label("清空");
+    let undo_button = Button::with_label(tr("撤销"));
+    let redo_button = Button::with_label(tr("重做"));
+    let delete_button = Button::with_label(tr("删末笔"));
+    let clear_button = Button::with_label(tr("清空"));
     for (button, tooltip) in [
-        (&undo_button, "撤销上一笔（Ctrl+Z）"),
-        (&redo_button, "重做（Ctrl+Shift+Z 或 Ctrl+Y）"),
-        (&delete_button, "删除最后一笔且不能重做（BackSpace）"),
-        (&clear_button, "清空全部笔迹（Delete）"),
+        (&undo_button, tr("撤销上一笔（Ctrl+Z）")),
+        (&redo_button, tr("重做（Ctrl+Shift+Z 或 Ctrl+Y）")),
+        (&delete_button, tr("删除最后一笔且不能重做（BackSpace）")),
+        (&clear_button, tr("清空全部笔迹（Delete）")),
     ] {
         button.add_css_class("ink-action");
         button.set_hexpand(true);
@@ -271,10 +272,10 @@ fn build_ui(app: &Application, paths: Rc<Paths>, settings: config::Config) {
     right.set_vexpand(true);
 
     let heading = GtkBox::new(Orientation::Vertical, 2);
-    let title = Label::new(Some("识别结果"));
+    let title = Label::new(Some(tr("识别结果")));
     title.add_css_class("ink-heading");
     title.set_xalign(0.0);
-    let hint = Label::new(Some("点击候选输入，或按数字键快速选择"));
+    let hint = Label::new(Some(tr("点击候选输入，或按数字键快速选择")));
     hint.add_css_class("ink-subtle");
     hint.set_xalign(0.0);
     heading.append(&title);
@@ -297,9 +298,9 @@ fn build_ui(app: &Application, paths: Rc<Paths>, settings: config::Config) {
     let empty_icon = Image::from_icon_name("document-edit-symbolic");
     empty_icon.set_pixel_size(28);
     empty_icon.add_css_class("ink-empty-icon");
-    let empty_title = Label::new(Some("写下一个字，候选会出现在这里"));
+    let empty_title = Label::new(Some(tr("写下一个字，候选会出现在这里")));
     empty_title.add_css_class("ink-empty-title");
-    let empty_hint = Label::new(Some("每写完一笔，自动更新识别结果"));
+    let empty_hint = Label::new(Some(tr("每写完一笔，自动更新识别结果")));
     empty_hint.add_css_class("ink-empty-hint");
     candidates_empty.append(&empty_icon);
     candidates_empty.append(&empty_title);
@@ -311,7 +312,7 @@ fn build_ui(app: &Application, paths: Rc<Paths>, settings: config::Config) {
     candidate_content.append(&candidates_empty);
     right.append(&candidate_content);
 
-    let status = Label::new(Some("在左侧书写，松开后自动识别"));
+    let status = Label::new(Some(tr("在左侧书写，松开后自动识别")));
     status.set_xalign(0.0);
     status.set_wrap(true);
     status.add_css_class("ink-status");
@@ -369,7 +370,7 @@ fn build_ui(app: &Application, paths: Rc<Paths>, settings: config::Config) {
                 ink.current.push(point);
             }
         }
-        drag_begin_ui.set_status("书写中，松开后自动识别");
+        drag_begin_ui.set_status(tr("书写中，松开后自动识别"));
         drag_begin_ui.redraw();
     });
     let drag_update_ui = ui.clone();
@@ -664,9 +665,9 @@ impl Ui {
         match first {
             Some(candidate) => {
                 self.copy_text(&candidate);
-                self.set_status("已复制到剪贴板");
+                self.set_status(tr("已复制到剪贴板"));
             }
-            None => self.set_status("还没有候选"),
+            None => self.set_status(tr("还没有候选")),
         }
     }
 
@@ -698,11 +699,11 @@ impl Ui {
         self.ink.borrow_mut().candidates = normalized;
         self.render_candidates();
         if self.ink.borrow().candidates.is_empty() {
-            self.set_status("未识别到内容，重写一次");
+            self.set_status(tr("未识别到内容，重写一次"));
         } else {
-            self.set_status(&format!(
+            self.set_status(&tr_format(
                 "已识别 {} 个候选",
-                self.displayed_candidate_count()
+                &[&self.displayed_candidate_count()],
             ));
         }
         self.sync_actions();
@@ -731,8 +732,8 @@ impl Ui {
             button.add_css_class("ink-candidate");
             button.set_hexpand(true);
             button.set_tooltip_text(Some(&match number {
-                Some(number) => format!("输入 {candidate}（数字 {number}）"),
-                None => format!("输入 {candidate}"),
+                Some(number) => tr_format("输入 {}（数字 {}）", &[&candidate, &number]),
+                None => tr_format("输入 {}", &[&candidate]),
             }));
 
             let content = Overlay::new();
@@ -802,14 +803,14 @@ impl Ui {
     fn restore_recognition_status(&self) {
         if self.ink.borrow().candidates.is_empty() {
             if self.ink.borrow().editor.strokes().is_empty() {
-                self.set_status("在左侧书写，松开后自动识别");
+                self.set_status(tr("在左侧书写，松开后自动识别"));
             } else {
                 self.refresh_recognition();
             }
         } else {
-            self.set_status(&format!(
+            self.set_status(&tr_format(
                 "已识别 {} 个候选",
-                self.displayed_candidate_count()
+                &[&self.displayed_candidate_count()],
             ));
         }
     }
@@ -822,24 +823,24 @@ impl Ui {
         self.clear_candidates();
         if strokes.is_empty() {
             self.ink.borrow_mut().recognition.cancel();
-            self.set_status("在左侧书写，松开后自动识别");
+            self.set_status(tr("在左侧书写，松开后自动识别"));
             self.sync_actions();
             return;
         }
         let language = self.settings.borrow().panel.language;
         let Some(model) = model::discover(self.paths.explicit_model.as_deref(), language) else {
             self.ink.borrow_mut().recognition.cancel();
-            self.set_status(&format!("未找到 {}", language.model_name()));
+            self.set_status(&tr_format("未找到 {}", &[&language.model_name()]));
             self.sync_actions();
             return;
         };
         let start = self.ink.borrow_mut().recognition.request();
         match start {
             Start::Start(generation) => {
-                self.set_status("识别中…");
+                self.set_status(tr("识别中…"));
                 self.start_recognition(generation, strokes, model, language);
             }
-            Start::AlreadyRunning => self.set_status("识别中…"),
+            Start::AlreadyRunning => self.set_status(tr("识别中…")),
         }
         self.sync_actions();
     }
@@ -864,7 +865,7 @@ impl Ui {
                 }
                 Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
                 Err(TryRecvError::Disconnected) => {
-                    ui.finish_recognition(generation, Err("识别线程已退出".to_owned()));
+                    ui.finish_recognition(generation, Err(tr("识别线程已退出").to_owned()));
                     glib::ControlFlow::Break
                 }
             }
@@ -878,7 +879,7 @@ impl Ui {
                 Ok(candidates) => self.apply_candidates(&candidates),
                 Err(error) => {
                     self.clear_candidates();
-                    self.set_status(&format!("识别失败：{error}"));
+                    self.set_status(&tr_format("识别失败：{}", &[&error]));
                 }
             },
             Finish::Restart(next) => {
@@ -887,10 +888,10 @@ impl Ui {
                 let Some(model) = model::discover(self.paths.explicit_model.as_deref(), language)
                 else {
                     self.ink.borrow_mut().recognition.cancel();
-                    self.set_status(&format!("未找到 {}", language.model_name()));
+                    self.set_status(&tr_format("未找到 {}", &[&language.model_name()]));
                     return;
                 };
-                self.set_status("识别中…");
+                self.set_status(tr("识别中…"));
                 self.start_recognition(next, strokes, model, language);
             }
             Finish::Ignore => {}
@@ -947,7 +948,7 @@ impl Ui {
         self.ink.borrow_mut().current.clear();
         self.clear_candidates();
         self.redraw();
-        self.set_status("在左侧书写，松开后自动识别");
+        self.set_status(tr("在左侧书写，松开后自动识别"));
         self.sync_actions();
     }
 
@@ -961,7 +962,7 @@ impl Ui {
             ink.recognition.cancel();
         }
         self.sync_actions();
-        self.set_status("输入中…");
+        self.set_status(tr("输入中…"));
 
         // The panel has focus while the user picks a candidate. Hide it first
         // so focus can return to the editor; the addon's broker then commits
@@ -988,7 +989,7 @@ impl Ui {
                     ui.clear_candidates();
                     ui.redraw();
                     ui.window.set_visible(true);
-                    ui.set_status("已输入，继续写下一个字");
+                    ui.set_status(tr("已输入，继续写下一个字"));
                     ui.sync_actions();
                     glib::ControlFlow::Break
                 }
@@ -996,7 +997,7 @@ impl Ui {
                     ui.ink.borrow_mut().committing = false;
                     ui.window.set_visible(true);
                     ui.copy_text(&text_for_copy);
-                    ui.set_status(&format!("输入失败（{error}），已复制到剪贴板"));
+                    ui.set_status(&tr_format("输入失败（{}），已复制到剪贴板", &[&error]));
                     ui.sync_actions();
                     glib::ControlFlow::Break
                 }
@@ -1005,7 +1006,7 @@ impl Ui {
                     ui.ink.borrow_mut().committing = false;
                     ui.window.set_visible(true);
                     ui.copy_text(&text_for_copy);
-                    ui.set_status("输入线程已退出，已复制到剪贴板");
+                    ui.set_status(tr("输入线程已退出，已复制到剪贴板"));
                     ui.sync_actions();
                     glib::ControlFlow::Break
                 }
@@ -1016,14 +1017,14 @@ impl Ui {
     fn open_settings(&self) {
         let current = self.settings.borrow().clone();
         let window = Window::builder()
-            .title("墨笔设置")
+            .title(tr("墨笔设置"))
             .transient_for(&self.window)
             .modal(true)
             .default_width(400)
             .build();
         let header = HeaderBar::new();
-        let cancel = Button::with_label("取消");
-        let save = Button::with_label("保存");
+        let cancel = Button::with_label(tr("取消"));
+        let save = Button::with_label(tr("保存"));
         header.pack_start(&cancel);
         header.pack_end(&save);
         window.set_titlebar(Some(&header));
@@ -1037,16 +1038,16 @@ impl Ui {
         let hotkey_entry = Entry::new();
         hotkey_entry.set_text(&current.hotkey);
         hotkey_entry.set_hexpand(true);
-        root.append(&settings_row("快捷键", &hotkey_entry));
-        let hotkey_help = Label::new(Some(
+        root.append(&settings_row(tr("快捷键"), &hotkey_entry));
+        let hotkey_help = Label::new(Some(tr(
             "fcitx5 键名，例如 Control+Alt+H 或 Super+i；至少包含一个修饰键。",
-        ));
+        )));
         hotkey_help.set_xalign(0.0);
         hotkey_help.set_wrap(true);
         hotkey_help.add_css_class("dim-label");
         root.append(&hotkey_help);
         if env::var("FCITX5_INK_HOTKEY").is_ok_and(|value| !value.is_empty()) {
-            let note = Label::new(Some("环境变量 FCITX5_INK_HOTKEY 覆盖了快捷键设置。"));
+            let note = Label::new(Some(tr("环境变量 FCITX5_INK_HOTKEY 覆盖了快捷键设置。")));
             note.set_xalign(0.0);
             note.set_wrap(true);
             root.append(&note);
@@ -1062,7 +1063,7 @@ impl Ui {
             .position(|value| *value == current.panel.language)
             .unwrap_or(0);
         language.set_selected(selected as u32);
-        root.append(&settings_row("手写语言", &language));
+        root.append(&settings_row(tr("手写语言"), &language));
 
         let width = SpinButton::with_range(
             f64::from(config::MIN_STROKE_WIDTH),
@@ -1070,7 +1071,7 @@ impl Ui {
             1.0,
         );
         width.set_value(f64::from(current.panel.stroke_width));
-        root.append(&settings_row("笔画粗细", &width));
+        root.append(&settings_row(tr("笔画粗细"), &width));
 
         let count = SpinButton::with_range(
             config::MIN_CANDIDATES as f64,
@@ -1078,7 +1079,7 @@ impl Ui {
             1.0,
         );
         count.set_value(current.panel.max_candidates as f64);
-        root.append(&settings_row("候选数量", &count));
+        root.append(&settings_row(tr("候选数量"), &count));
 
         let status = Label::new(None);
         status.set_xalign(0.0);
@@ -1128,11 +1129,11 @@ impl Ui {
                 return;
             }
             let Some(path) = config::config_path() else {
-                status.set_text("无法确定配置目录（XDG_CONFIG_HOME 或 HOME）");
+                status.set_text(tr("无法确定配置目录（XDG_CONFIG_HOME 或 HOME）"));
                 return;
             };
             save_button.set_sensitive(false);
-            status.set_text("保存中…");
+            status.set_text(tr("保存中…"));
 
             let socket_path = ui.paths.socket.clone();
             let saved = next.clone();
@@ -1164,11 +1165,14 @@ impl Ui {
                             ui.render_candidates();
                         }
                         if model_missing {
-                            ui.set_status(&format!("未找到 {}", next.panel.language.model_name()));
+                            ui.set_status(&tr_format(
+                                "未找到 {}",
+                                &[&next.panel.language.model_name()],
+                            ));
                         } else {
                             match warning {
                                 Some(warning) => ui.set_status(&warning),
-                                None => ui.set_status("设置已保存"),
+                                None => ui.set_status(tr("设置已保存")),
                             }
                         }
                         settings_window.close();
@@ -1181,7 +1185,7 @@ impl Ui {
                     }
                     Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
                     Err(TryRecvError::Disconnected) => {
-                        status.set_text("保存线程已退出");
+                        status.set_text(tr("保存线程已退出"));
                         save_button.set_sensitive(true);
                         glib::ControlFlow::Break
                     }
@@ -1208,26 +1212,27 @@ fn save_settings(
         match socket::validate_hotkey(socket_path, &settings.hotkey) {
             Ok(()) => {}
             Err(error) if error == "invalid_hotkey" || error == "invalid" => {
-                return SaveOutcome::Rejected("fcitx5 不接受这个快捷键".to_owned());
+                return SaveOutcome::Rejected(tr("fcitx5 不接受这个快捷键").to_owned());
             }
             Err(_) => {}
         }
     }
     if let Err(error) = config::save_to(path, settings) {
-        return SaveOutcome::Failed(format!("保存失败：{error}"));
+        return SaveOutcome::Failed(tr_format("保存失败：{}", &[&error]));
     }
     if socket_path.exists() {
         match socket::reload(socket_path) {
             Ok(_) => SaveOutcome::Saved { warning: None },
             Err(error) => SaveOutcome::Saved {
-                warning: Some(format!(
-                    "已保存，但重新加载失败（{error}）；重启 fcitx5 后生效"
+                warning: Some(tr_format(
+                    "已保存，但重新加载失败（{}）；重启 fcitx5 后生效",
+                    &[&error],
                 )),
             },
         }
     } else {
         SaveOutcome::Saved {
-            warning: Some("已保存；fcitx5 未运行，重启后生效".to_owned()),
+            warning: Some(tr("已保存；fcitx5 未运行，重启后生效").to_owned()),
         }
     }
 }

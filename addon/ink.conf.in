@@ -1,6 +1,7 @@
 [Addon]
 Name=Ink
 Name[zh_CN]=墨笔
+Name[zh_TW]=墨筆
 Category=Module
 Type=SharedLibrary
 Library=@INK_INSTALL_LIBRARY@

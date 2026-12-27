@@ -14,6 +14,9 @@ input method, its host code, or its platform directory.
   reloads the hotkey through its socket when the panel saves.
 - **Languages:** Japanese, Simplified Chinese and Traditional Chinese
   handwriting models are bundled. Choose the recognition language in 设置.
+- **Interface:** Simplified Chinese, or Traditional Chinese (Taiwan wording) when
+  the message locale (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`) is `zh_TW`,
+  `zh_HK`, `zh_MO` or `zh_Hant`. The strings live in `crates/core/src/i18n.rs`.
 - **Usage:** press the hotkey; no input method entry or switch is involved.
   Ink does not appear in `fcitx5-configtool` and cannot be added to a group.
 

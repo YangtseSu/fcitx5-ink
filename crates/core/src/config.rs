@@ -7,6 +7,7 @@
 //! Parsing is strict: a malformed file or an out-of-range panel value is an
 //! error instead of a silent partial fallback.
 
+use crate::i18n::{tr, tr_format};
 use crate::model::Language;
 use serde::{Deserialize, Serialize};
 use std::env;
@@ -67,13 +68,15 @@ impl Config {
     pub fn validate(&self) -> Result<(), String> {
         validate_hotkey(self.hotkey.trim())?;
         if !(MIN_STROKE_WIDTH..=MAX_STROKE_WIDTH).contains(&self.panel.stroke_width) {
-            return Err(format!(
-                "笔画粗细必须在 {MIN_STROKE_WIDTH} 到 {MAX_STROKE_WIDTH} 之间"
+            return Err(tr_format(
+                "笔画粗细必须在 {} 到 {} 之间",
+                &[&MIN_STROKE_WIDTH, &MAX_STROKE_WIDTH],
             ));
         }
         if !(MIN_CANDIDATES..=MAX_CANDIDATES).contains(&self.panel.max_candidates) {
-            return Err(format!(
-                "候选数量必须在 {MIN_CANDIDATES} 到 {MAX_CANDIDATES} 之间"
+            return Err(tr_format(
+                "候选数量必须在 {} 到 {} 之间",
+                &[&MIN_CANDIDATES, &MAX_CANDIDATES],
             ));
         }
         Ok(())
@@ -95,7 +98,7 @@ fn default_max_candidates() -> usize {
 /// Parse and validate a whole `config.toml`. Missing keys keep their defaults.
 pub fn parse(text: &str) -> Result<Config, String> {
     let mut config: Config =
-        toml::from_str(text).map_err(|error| format!("配置文件无效：{error}"))?;
+        toml::from_str(text).map_err(|error| tr_format("配置文件无效：{}", &[&error]))?;
     config.hotkey = config.hotkey.trim().to_owned();
     config.validate()?;
     Ok(config)
@@ -111,7 +114,7 @@ pub fn load() -> Config {
 
 pub fn load_from(path: &Path) -> Result<Config, String> {
     let text = fs::read_to_string(path)
-        .map_err(|error| format!("读取 {} 失败：{error}", path.display()))?;
+        .map_err(|error| tr_format("读取 {} 失败：{}", &[&path.display(), &error]))?;
     parse(&text)
 }
 
@@ -119,19 +122,20 @@ pub fn load_from(path: &Path) -> Result<Config, String> {
 /// hotkey and nothing secret, but 0600 keeps it private.
 pub fn save_to(path: &Path, config: &Config) -> Result<(), String> {
     config.validate()?;
-    let mut text = toml::to_string(config).map_err(|error| format!("生成配置失败：{error}"))?;
+    let mut text =
+        toml::to_string(config).map_err(|error| tr_format("生成配置失败：{}", &[&error]))?;
     if !text.ends_with('\n') {
         text.push('\n');
     }
     let parent = path
         .parent()
-        .ok_or_else(|| format!("{} 没有父目录", path.display()))?;
+        .ok_or_else(|| tr_format("{} 没有父目录", &[&path.display()]))?;
     fs::create_dir_all(parent)
-        .map_err(|error| format!("创建 {} 失败：{error}", parent.display()))?;
+        .map_err(|error| tr_format("创建 {} 失败：{}", &[&parent.display(), &error]))?;
     let name = path
         .file_name()
         .and_then(OsStr::to_str)
-        .ok_or_else(|| format!("{} 没有文件名", path.display()))?;
+        .ok_or_else(|| tr_format("{} 没有文件名", &[&path.display()]))?;
     let temporary = parent.join(format!(".{name}.{}.tmp", std::process::id()));
     let write = || -> Result<(), String> {
         let mut file = OpenOptions::new()
@@ -140,13 +144,13 @@ pub fn save_to(path: &Path, config: &Config) -> Result<(), String> {
             .truncate(true)
             .mode(0o600)
             .open(&temporary)
-            .map_err(|error| format!("创建 {} 失败：{error}", temporary.display()))?;
+            .map_err(|error| tr_format("创建 {} 失败：{}", &[&temporary.display(), &error]))?;
         file.write_all(text.as_bytes())
-            .map_err(|error| format!("写入 {} 失败：{error}", temporary.display()))?;
+            .map_err(|error| tr_format("写入 {} 失败：{}", &[&temporary.display(), &error]))?;
         file.sync_all()
-            .map_err(|error| format!("同步 {} 失败：{error}", temporary.display()))?;
+            .map_err(|error| tr_format("同步 {} 失败：{}", &[&temporary.display(), &error]))?;
         fs::rename(&temporary, path)
-            .map_err(|error| format!("重命名 {} 失败：{error}", temporary.display()))?;
+            .map_err(|error| tr_format("重命名 {} 失败：{}", &[&temporary.display(), &error]))?;
         if let Ok(directory) = File::open(parent) {
             let _ = directory.sync_all();
         }
@@ -182,33 +186,33 @@ pub fn path_from(xdg_config_home: Option<&OsStr>, home: Option<&OsStr>) -> Optio
 pub fn validate_hotkey(value: &str) -> Result<(), String> {
     let value = value.trim();
     if value.is_empty() {
-        return Err("快捷键不能为空".to_owned());
+        return Err(tr("快捷键不能为空").to_owned());
     }
     let parts: Vec<&str> = value.split('+').collect();
     if parts.iter().any(|part| part.is_empty()) {
-        return Err("快捷键包含空项".to_owned());
+        return Err(tr("快捷键包含空项").to_owned());
     }
     let Some((key, modifiers)) = parts.split_last() else {
-        return Err("快捷键不能为空".to_owned());
+        return Err(tr("快捷键不能为空").to_owned());
     };
     if modifiers.is_empty() {
-        return Err("快捷键必须包含 Shift、Control、Alt、Super 或 Hyper".to_owned());
+        return Err(tr("快捷键必须包含 Shift、Control、Alt、Super 或 Hyper").to_owned());
     }
     let mut seen = Vec::new();
     for modifier in modifiers {
         if !MODIFIERS.contains(modifier) {
-            return Err(format!("不认识的修饰键：{modifier}"));
+            return Err(tr_format("不认识的修饰键：{}", &[&modifier]));
         }
         if seen.contains(modifier) {
-            return Err(format!("重复的修饰键：{modifier}"));
+            return Err(tr_format("重复的修饰键：{}", &[&modifier]));
         }
         seen.push(*modifier);
     }
     if MODIFIERS.contains(key) {
-        return Err("快捷键缺少主键".to_owned());
+        return Err(tr("快捷键缺少主键").to_owned());
     }
     if !valid_key_name(key) {
-        return Err(format!("无效的按键名：{key}"));
+        return Err(tr_format("无效的按键名：{}", &[&key]));
     }
     Ok(())
 }
