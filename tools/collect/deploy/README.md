@@ -1,6 +1,6 @@
 # Collector deployment
 
-Target: Debian 13, nginx, certbot, a dedicated `ink` user, `https://886945.xyz`.
+Target: Debian 13, nginx, certbot, a dedicated `ink` user, `https://ink.yangtse.org`.
 
 Replace `<VPS>` with the SSH destination and `<EMAIL>` with the certificate
 contact address. Do not put the config secret in the repository.
@@ -60,7 +60,7 @@ ln -sf /etc/nginx/sites-available/ink.conf /etc/nginx/sites-enabled/ink.conf
 nginx -t && systemctl reload nginx
 
 certbot certonly --webroot -w /var/www/certbot \
-  -d 886945.xyz --agree-tos --non-interactive -m <EMAIL> \
+  -d ink.yangtse.org --agree-tos --non-interactive -m <EMAIL> \
   --deploy-hook "systemctl reload nginx"
 
 install -m 644 /tmp/ink-deploy/nginx-ink.conf /etc/nginx/sites-available/ink.conf
@@ -128,12 +128,12 @@ out of the repository.
 ## 8. Checks
 
 ```sh
-curl -I http://886945.xyz/
-curl -I https://886945.xyz/
-curl -s  https://886945.xyz/api/health
-curl -s "https://886945.xyz/api/targets?lang=zh_CN" | head -c 200; echo
-curl -s  https://886945.xyz/api/stats
-curl -I https://886945.xyz/does-not-exist
+curl -I http://ink.yangtse.org/
+curl -I https://ink.yangtse.org/
+curl -s  https://ink.yangtse.org/api/health
+curl -s "https://ink.yangtse.org/api/targets?lang=zh_CN" | head -c 200; echo
+curl -s  https://ink.yangtse.org/api/stats
+curl -I https://ink.yangtse.org/does-not-exist
 ```
 
 The last command must return the styled 404 page, not an nginx default page.

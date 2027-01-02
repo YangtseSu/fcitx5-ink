@@ -1,7 +1,7 @@
 {
   "listen": "127.0.0.1",
   "port": 8081,
-  "domain": "886945.xyz",
+  "domain": "ink.yangtse.org",
   "data_dir": "/srv/ink/data",
   "targets_dir": "/srv/ink/targets",
   "secret": "REPLACE_WITH_RANDOM_SECRET",
