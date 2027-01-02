@@ -19,6 +19,9 @@ input method, its host code, or its platform directory.
   `zh_HK`, `zh_MO` or `zh_Hant`. The strings live in `crates/core/src/i18n.rs`.
 - **Usage:** press the hotkey; no input method entry or switch is involved.
   Ink does not appear in `fcitx5-configtool` and cannot be added to a group.
+- **Contribute:** draw 20 characters at <https://ink.yangtse.org/> to contribute
+  anonymous handwriting samples for training and evaluation (no account;
+  explicit consent; CC BY 4.0).
 
 ## Layout: crates/handwriting
 
@@ -58,7 +61,8 @@ fcitx5-ink/
 ├── tools/
 │   ├── ink-train/    offline Zinnia trainer
 │   ├── eval/         recognizer evaluation adapter
-│   └── capture/      local handwriting capture UI
+│   ├── capture/      local handwriting capture UI
+│   └── collect/      online handwriting sample collector
 ├── data/             Tomoe corpora, manifests, capture/evaluation data
 ├── models/           downloaded and trained models; ignored
 ├── scripts/          build, fetch, convert and dataset scripts
@@ -122,6 +126,15 @@ cargo run --release -p fcitx5-ink-eval --   --data reports/tomoe.jsonl --models 
 ```
 
 See `docs/data.md` for the data layout, capture workflow and training details.
+
+## Online handwriting samples
+
+<https://ink.yangtse.org/> collects anonymous online-stroke samples for the
+recognizer. Each round offers 20 characters from the training pool in zh_CN,
+zh_TW or ja; no account is needed, the contributor gives explicit consent, and
+samples are published under CC BY 4.0. Training and evaluation pools are
+separate, and writers are never mixed between them. The source, API and
+deployment files are in `tools/collect/` (see `tools/collect/README.md`).
 
 ## Install
 

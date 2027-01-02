@@ -29,6 +29,7 @@ tools/
   ink-train/      offline Zinnia trainer
   eval/           Zinnia evaluation adapter
   capture/        local capture UI
+  collect/        online sample collector; see tools/collect/README.md
 reports/          generated statistics and evaluation results
 experiments/      training configurations and run records
 ```
@@ -57,6 +58,17 @@ This writes `data/evaluation/<language>/<writer>.jsonl` and updates
 see `data/evaluation/NOTICE.md`. Use anonymous writer IDs and keep evaluation
 writers out of training. Generated target lists are not committed; collected
 samples are committed only after consent.
+
+## Online collection
+
+The public collector at <https://ink.yangtse.org/> records anonymous online
+strokes in the same schema as `tools/capture`; its source, service notes and
+deployment files are in `tools/collect/`. Contributors give explicit consent,
+samples are released under CC BY 4.0, and writer IDs are anonymous; no name,
+email or raw IP is stored. The training pool and the unlisted maintainer
+evaluation pool have separate databases and never share writers. Export the
+online stores with `tools/collect/admin.py` before adding them to training or
+evaluation; do not commit the raw databases.
 
 ## Quick start
 
